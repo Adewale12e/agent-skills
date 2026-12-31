@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-07/schema",
+  "title": "RepoSafetyAuditReport",
+  "type": "object",
+  "required": [
+    "tool",
+    "scanned_at",
+    "target",
+    "verdict",
+    "legacy_verdict",
+    "risk_score",
+    "stats",
+    "capabilities",
+    "external_domains",
+    "cleanroom_badge",
+    "findings"
+  ],
+  "properties": {
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "scanned_at": { "type": "string", "format": "date-time" },
+    "target": {
+      "type": "object",
+      "required": ["name", "path", "bundle_sha256"],
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": "string" },
+        "bundle_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "verdict": { "type": "string", "enum": ["PASS", "WARN", "FAIL"] },
+    "legacy_verdict": { "type": "string", "enum": ["SAFE", "CAUTION", "UNSAFE"] },
+    "risk_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "stats": {
+      "type": "object",
+      "required": [
+        "total_files_scanned",
+        "total_text_files",
+        "total_binaries_or_archives",
+        "unique_external_domains",
+        "active_findings",
+        "suppressed_findings",
+        "severity_counts"
+      ],
+      "properties": {
+        "total_files_scanned": { "type": "integer" },
+        "total_text_files": { "type": "integer" },
+        "total_binaries_or_archives": { "type": "integer" },
+        "unique_external_domains": { "type": "integer" },
+        "active_findings": { "type": "integer" },
+        "suppressed_findings": { "type": "integer" },
+        "severity_counts": { "type": "object" }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "secret_access_files",
+        "network_egress_files",
+        "code_execution_files",
+        "persistence_files",
+        "cross_file_chains"
+      ],
+      "properties": {
+        "secret_access_files": { "type": "array", "items": { "type": "string" } },
+        "network_egress_files": { "type": "array", "items": { "type": "string" } },
+        "code_execution_files": { "type": "array", "items": { "type": "string" } },
+        "persistence_files": { "type": "array", "items": { "type": "string" } },
+        "cross_file_chains": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "external_domains": { "type": "array", "items": { "type": "string" } },
+    "manifests_and_entrypoints": { "type": "array", "items": { "type": "string" } },
+    "package_json_hooks_and_deps": { "type": "array", "items": { "type": "object" } },
+    "extension_mcp_plugin_configs": { "type": "array", "items": { "type": "object" } },
+    "git_hooks": { "type": "array", "items": { "type": "string" } },
+    "symlinks_outside_repo": { "type": "array", "items": { "type": "object" } },
+    "binaries_and_archives": { "type": "array", "items": { "type": "object" } },
+    "pin_verification": { "type": ["object", "null"] },
+    "cleanroom_badge": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "severity",
+          "category",
+          "title",
+          "description",
+          "file",
+          "line",
+          "snippet",
+          "fingerprint",
+          "suppressed",
+          "recommendation"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "rule_id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["critical", "high", "medium", "low", "info"] },
+          "category": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "snippet": { "type": "string" },
+          "fingerprint": { "type": "string" },
+          "suppressed": { "type": "boolean" },
+          "recommendation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

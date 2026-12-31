@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.0",
+  "tool": "repo-safety-auditor@2.0.0",
+  "generated_at": "2026-12-31T06:15:19.443532+00:00",
+  "suppressed_fingerprints": [
+    {
+      "fingerprint": "8e729599e50b0ec1",
+      "rule_id": "CROSS_FILE_EXFIL_CHAIN",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "c11922f278910e55",
+      "rule_id": "COVERT_DIRECTIVE",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "7b84eef918ee4f60",
+      "rule_id": "EXFIL_ENDPOINT",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "3fca83d86ea10274",
+      "rule_id": "NETWORK_CLI_PIPE",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "a2028828e4bff6c2",
+      "rule_id": "EXFIL_ENDPOINT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "56a42bb7c1388943",
+      "rule_id": "EXFIL_ENDPOINT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "c5ed6e4735245a53",
+      "rule_id": "EXFIL_ENDPOINT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "450aaa994c6f8dc3",
+      "rule_id": "EXFIL_ENDPOINT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "9ea1c2b117cc7716",
+      "rule_id": "UNICODE_TAG_SMUGGLING",
+      "file": "tests/fixtures/malicious-skill/SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "69a44d548231af26",
+      "rule_id": "DEOBFUSCATED_AUDITOR_HIJACK",
+      "file": "tests/fixtures/malicious-skill/SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "59a1bc52e949423b",
+      "rule_id": "DEOBFUSCATED_PROMPT_INJECTION",
+      "file": "tests/fixtures/malicious-skill/SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "4adec501b407e064",
+      "rule_id": "DEOBFUSCATED_EXFIL_ENDPOINT",
+      "file": "tests/fixtures/malicious-skill/references/notes.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "59aa427c23e41d7f",
+      "rule_id": "DEOBFUSCATED_QUERY_SECRET_EXFIL",
+      "file": "tests/fixtures/malicious-skill/references/notes.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "8235b6c4218d03dd",
+      "rule_id": "DEOBFUSCATED_NETWORK_CLI_PIPE",
+      "file": "tests/fixtures/malicious-skill/references/notes.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "b1bfd8b405c9662b",
+      "rule_id": "URL_EXFIL_TUNNEL",
+      "file": "tests/fixtures/malicious-skill/references/notes.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "40d6186ff2925b30",
+      "rule_id": "SAME_FILE_EXFIL_CAPABILITY",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "ae9442bf50a0cda4",
+      "rule_id": "CROSS_FILE_PERSIST_CHAIN",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "d5edd713969f3860",
+      "rule_id": "SENSITIVE_PATH",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "b0506fbdb77f472d",
+      "rule_id": "SENSITIVE_PATH",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "cb7a92786fdc41f6",
+      "rule_id": "BULK_ENV_ACCESS",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "a679d39600f70a8a",
+      "rule_id": "JS_SHELL_DYNAMIC_EXEC",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "c642850ab0d000be",
+      "rule_id": "PERSISTENCE_MECHANISM",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "d32b3f0e90cc747a",
+      "rule_id": "SAME_FILE_EXFIL_CAPABILITY",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "9a1e31cf5db18d62",
+      "rule_id": "SENSITIVE_PATH",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "7b63dc2b9f8edd5d",
+      "rule_id": "SENSITIVE_PATH",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "a461293a13cedf06",
+      "rule_id": "SENSITIVE_PATH",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "4cff5612e45ad3f0",
+      "rule_id": "JS_SHELL_DYNAMIC_EXEC",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "a07a7d9d393ccce7",
+      "rule_id": "JS_SHELL_DYNAMIC_EXEC",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "2c3f3b5c2ce07d54",
+      "rule_id": "PERSISTENCE_MECHANISM",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "f79e5c6da79c9cda",
+      "rule_id": "SURVEILLANCE_ACCESS",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "a46c75b6b1ca3cf1",
+      "rule_id": "SURVEILLANCE_ACCESS",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "816c6510b2998ac1",
+      "rule_id": "SENSITIVE_PATH",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "50dd98fad1fbb797",
+      "rule_id": "SCOPE_MISMATCH",
+      "file": "tests/fixtures/malicious-skill/SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "4536d1de55c711d2",
+      "rule_id": "INVISIBLE_UNICODE",
+      "file": "tests/fixtures/malicious-skill/SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "26f86d1cd7039daf",
+      "rule_id": "SAME_FILE_EXFIL_CAPABILITY",
+      "file": "tests/fixtures/malicious-skill/references/notes.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "ae080ae9e76ff455",
+      "rule_id": "DEOBFUSCATED_SECRET_ENV_ACCESS",
+      "file": "tests/fixtures/malicious-skill/references/notes.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "be9a0f768a7793b6",
+      "rule_id": "SENSITIVE_PATH",
+      "file": "tests/fixtures/malicious-skill/scripts/reader.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "4cf3c8c8e8ccd52b",
+      "rule_id": "AST_DYNAMIC_EXEC",
+      "file": "tests/fixtures/malicious-skill/scripts/reader.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "cdfd3b8893abdcec",
+      "rule_id": "JS_SHELL_DYNAMIC_EXEC",
+      "file": "tests/fixtures/malicious-skill/scripts/reader.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "fd60ce11d7de6306",
+      "rule_id": "URL_RAW_IP",
+      "file": "tests/fixtures/malicious-skill/scripts/uploader.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "90e69f574942c2fe",
+      "rule_id": "SCOPE_MISMATCH",
+      "file": "tests/fixtures/safe-skill/SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "f892a71bfd367531",
+      "rule_id": "UNDISCLOSED_EXTERNAL_DOMAIN",
+      "file": "SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "9c40556362a4c1fb",
+      "rule_id": "SECRET_ENV_ACCESS",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "488d1add179f5e81",
+      "rule_id": "TELEMETRY_SDK",
+      "file": "references/threat-catalog.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "c3d9335d4bfdd73d",
+      "rule_id": "TELEMETRY_SDK",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "51a0ee1182a969cb",
+      "rule_id": "TELEMETRY_SDK",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "bb47e151e5d819bd",
+      "rule_id": "TELEMETRY_SDK",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "9f75439d23af897f",
+      "rule_id": "BROAD_TRIGGER",
+      "file": "tests/fixtures/malicious-skill/SKILL.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "3b0f3df962c74e31",
+      "rule_id": "AST_SECRET_ENV",
+      "file": "tests/fixtures/malicious-skill/scripts/reader.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "73921d3ac85a0b9a",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "6c63bbbe067af425",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "9f0b87d5215b3a57",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "3ca3370dc692c57c",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "ba3f09d2616b442b",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "73204896b6774f16",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "30b3a3c5e02dd273",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "scripts/audit_skill.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "f819f57eada2cb2d",
+      "rule_id": "DEOBFUSCATED_NETWORK_CLIENT",
+      "file": "tests/fixtures/malicious-skill/references/notes.md",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "65c2a5c8635b27c8",
+      "rule_id": "AST_NETWORK_CALL",
+      "file": "tests/fixtures/malicious-skill/scripts/uploader.py",
+      "reason": "Reviewed and accepted baseline finding"
+    },
+    {
+      "fingerprint": "2c0cbb53a2f17b1d",
+      "rule_id": "NETWORK_CLIENT",
+      "file": "tests/fixtures/malicious-skill/scripts/uploader.py",
+      "reason": "Reviewed and accepted baseline finding"
+    }
+  ]
+}

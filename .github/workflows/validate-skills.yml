@@ -1,0 +1,90 @@
+name: Validate & Audit Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  validate-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate skill frontmatter and JSON files
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          errors = []
+          skills_dir = Path("skills")
+          for skill_path in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
+              skill_md = skill_path / "SKILL.md"
+              if not skill_md.exists():
+                  errors.append(f"{skill_path}: missing SKILL.md")
+                  continue
+              text = skill_md.read_text(encoding="utf-8")
+              if not text.startswith("---"):
+                  errors.append(f"{skill_md}: missing YAML frontmatter")
+                  continue
+              fm_block = text.split("---", 2)[1]
+              if not re.search(r"^name:\s*\S+", fm_block, re.M):
+                  errors.append(f"{skill_md}: missing 'name' in frontmatter")
+              if not re.search(r"^description:\s*", fm_block, re.M):
+                  errors.append(f"{skill_md}: missing 'description' in frontmatter")
+              for jf in skill_path.rglob("*.json"):
+                  try:
+                      json.loads(jf.read_text(encoding="utf-8"))
+                  except Exception as e:
+                      errors.append(f"{jf}: invalid JSON ({e})")
+
+          if errors:
+              print("Validation failed:", *errors, sep="\n - ")
+              sys.exit(1)
+          print("All skills passed frontmatter & JSON validation.")
+          PY
+
+      - name: Run repo-safety-auditor test suite
+        run: python3 skills/repo-safety-auditor/tests/test_audit_skill.py
+
+      - name: Self-audit all skills (with baseline & SHA-256 pin verification)
+        run: |
+          mkdir -p sarif-out
+          for skill in skills/*; do
+            [ -d "$skill" ] || continue
+            name=$(basename "$skill")
+            echo "=== Auditing $name ==="
+            args=("$skill" "--format" "sarif" "--out" "sarif-out/${name}.sarif")
+            if [ -f "$skill/.safety-baseline.json" ]; then
+              args+=("--baseline" "$skill/.safety-baseline.json")
+            fi
+            if [ -f "$skill/.safety-pin.json" ]; then
+              args+=("--verify-pin" "$skill/.safety-pin.json")
+            fi
+            python3 skills/repo-safety-auditor/scripts/audit_skill.py "${args[@]}"
+          done
+
+      - name: Upload SARIF artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: safety-audit-sarif
+          path: sarif-out/*.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning (if enabled)
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: sarif-out/repo-safety-auditor.sarif
