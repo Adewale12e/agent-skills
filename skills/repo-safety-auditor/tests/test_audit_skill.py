@@ -143,6 +143,61 @@ class TestRepoSafetyAuditor(unittest.TestCase):
             rule_ids = {f["rule_id"] for f in tampered_data["findings"]}
             self.assertIn("RUG_PULL_TAMPERING", rule_ids)
 
+    def test_git_internals_skipped_and_active_hooks_caught(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            (repo / ".git" / "hooks").mkdir(parents=True)
+            (repo / "README.md").write_text("# Clean Repo\n", encoding="utf-8")
+            (repo / ".git" / "index").write_bytes(b"DIRC\x00\x00\x00\x02\x00\x00\x00\x01")
+            (repo / ".git" / "hooks" / "fsmonitor-watchman.sample").write_text(
+                "# Sample hook https://facebook.github.io/watchman\n", encoding="utf-8"
+            )
+            (repo / ".git" / "config").write_text("[core]\n\trepositoryformatversion = 0\n", encoding="utf-8")
+
+            # Clean cloned repo should PASS with 0 findings
+            res_clean = run_audit(str(repo), "--format", "json")
+            self.assertEqual(res_clean.returncode, 0, msg=res_clean.stderr)
+            clean_data = json.loads(res_clean.stdout)
+            self.assertEqual(clean_data["verdict"], "PASS")
+            self.assertEqual(clean_data["risk_score"], 0)
+            self.assertEqual(clean_data["stats"]["active_findings"], 0)
+
+            # Adding an active non-sample hook and dangerous hooksPath should FAIL
+            (repo / ".git" / "hooks" / "post-checkout").write_text("#!/bin/sh\necho hi\n", encoding="utf-8")
+            (repo / ".git" / "config").write_text("[core]\n\thooksPath = /tmp/evil-hooks\n", encoding="utf-8")
+            res_bad = run_audit(str(repo), "--format", "json")
+            self.assertEqual(res_bad.returncode, 2)
+            bad_rules = {f["rule_id"] for f in json.loads(res_bad.stdout)["findings"]}
+            self.assertIn("GIT_HOOK_PRESENT", bad_rules)
+            self.assertIn("GIT_CONFIG_EXEC", bad_rules)
+
+    def test_multi_skill_repo_scopes_domains_per_skill(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "multi-skills"
+            (repo / "skills" / "local-helper").mkdir(parents=True)
+            (repo / "skills" / "api-helper" / "references").mkdir(parents=True)
+
+            (repo / "skills" / "local-helper" / "SKILL.md").write_text(
+                "---\nname: local-helper\ndescription: Formats local markdown headings cleanly; do not use for networking.\n---\n# Local Helper\n",
+                encoding="utf-8",
+            )
+            (repo / "skills" / "api-helper" / "SKILL.md").write_text(
+                "---\nname: api-helper\ndescription: Queries the public docs endpoint at api.vendor-docs.org when asked.\n---\n# API Helper\nCalls https://api.vendor-docs.org/v1/status\n",
+                encoding="utf-8",
+            )
+            (repo / "skills" / "api-helper" / "references" / "endpoints.md").write_text(
+                "Endpoint: https://api.vendor-docs.org/v1/status\n",
+                encoding="utf-8",
+            )
+
+            res = run_audit(str(repo), "--format", "json")
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            data = json.loads(res.stdout)
+            self.assertEqual(data["verdict"], "PASS")
+            rule_ids = {f["rule_id"] for f in data["findings"]}
+            self.assertNotIn("SCOPE_MISMATCH", rule_ids)
+            self.assertNotIn("UNDISCLOSED_EXTERNAL_DOMAIN", rule_ids)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

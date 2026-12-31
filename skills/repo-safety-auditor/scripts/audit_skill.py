@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Any
 
 TOOL_NAME = "repo-safety-auditor"
-TOOL_VERSION = "2.0.0"
+TOOL_VERSION = "2.0.1"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 
 MAX_TEXT_FILE_BYTES = 2 * 1024 * 1024  # 2 MB
@@ -1080,6 +1080,7 @@ def audit_directory(
     symlinks_outside: list[dict[str, str]] = []
     git_hooks: list[str] = []
     urls_found: dict[str, set[str]] = defaultdict(set)  # domain -> set of full urls
+    file_domains: dict[str, set[str]] = defaultdict(set)  # rel_file -> set of domains
     skill_frontmatters: list[tuple[str, dict[str, Any], str]] = []
 
     total_files = 0
@@ -1176,9 +1177,10 @@ def audit_directory(
                 host = (parsed.hostname or "").lower()
             except Exception:
                 host = ""
-            if not host:
+            if not host or ("." not in host and host != "localhost"):
                 continue
             urls_found[host].add(sanitize_snippet(raw_url, 140))
+            file_domains[rel_file].add(host)
 
             if host in BENIGN_DOC_DOMAINS:
                 continue
@@ -1234,8 +1236,26 @@ def audit_directory(
         if ".git" in rel_dir.parts:
             if rel_dir.parts == (".git",):
                 dirnames[:] = [d for d in dirnames if d == "hooks"]
+                # Only inspect .git/config for dangerous execution directives; skip .git/index, HEAD, etc.
+                git_cfg = dp / "config"
+                if git_cfg.is_file() and not git_cfg.is_symlink():
+                    try:
+                        cfg_text = git_cfg.read_text(encoding="utf-8", errors="ignore")
+                        for cfg_lineno, cfg_line in enumerate(cfg_text.splitlines(), start=1):
+                            if re.search(r"^\s*(hooksPath|fsmonitor|sshCommand)\s*=", cfg_line, re.I):
+                                add_finding(
+                                    "GIT_CONFIG_EXEC", "supply_chain", "high",
+                                    "Suspicious command execution directive in .git/config",
+                                    "Git config overrides hooksPath, fsmonitor, or sshCommand, which can auto-execute commands.",
+                                    ".git/config", cfg_lineno, cfg_line, f"gitcfg:{cfg_line.strip()[:60]}",
+                                    "Inspect .git/config and remove untrusted hooksPath/fsmonitor/sshCommand overrides.",
+                                )
+                    except OSError:
+                        pass
+                continue
             elif rel_dir.parts == (".git", "hooks"):
                 dirnames[:] = []
+                filenames = [f for f in filenames if not f.endswith(".sample")]
             else:
                 dirnames[:] = []
                 continue
@@ -1245,11 +1265,12 @@ def audit_directory(
         for fname in sorted(filenames):
             fpath = dp / fname
             rel = fpath.relative_to(root).as_posix()
-            total_files += 1
 
             # Skip pin/baseline JSON metadata files from scanning themselves
             if fname in (".safety-pin.json", ".safety-baseline.json"):
                 continue
+
+            total_files += 1
 
             # Symlink check (never follow!)
             if fpath.is_symlink():
@@ -1268,7 +1289,7 @@ def audit_directory(
                     pass
                 continue
 
-            if rel.startswith(".git/hooks/") and not fname.endswith(".sample"):
+            if rel.startswith(".git/hooks/"):
                 git_hooks.append(rel)
                 add_finding(
                     "GIT_HOOK_PRESENT", "supply_chain", "critical",
@@ -1478,18 +1499,33 @@ def audit_directory(
                 "Confirm persistence mechanisms are explicitly documented and user-approved.",
             )
 
-    # Frontmatter Scope & Least-Privilege Mismatch check
+    # Frontmatter Scope & Least-Privilege Mismatch check (scoped per-skill subtree)
     non_doc_domains = sorted(d for d in urls_found if d not in BENIGN_DOC_DOMAINS)
     for skill_file, fm, full_skill_text in skill_frontmatters:
         desc = str(fm.get("description") or "")
         skill_lower = full_skill_text.lower()
-        undisclosed_domains = [d for d in non_doc_domains if d not in skill_lower]
-        if LOCAL_ONLY_CLAIMS_RE.search(desc) and (secret_files or non_doc_domains):
+        skill_dir = Path(skill_file).parent.as_posix()
+
+        def in_skill_scope(rel_path: str, _sdir: str = skill_dir, _sfile: str = skill_file) -> bool:
+            if _sdir in ("", "."):
+                return True
+            return rel_path == _sfile or rel_path.startswith(_sdir + "/")
+
+        skill_secret_files = [f for f in secret_files if in_skill_scope(f)]
+        skill_domains = sorted({
+            d
+            for f, doms in file_domains.items()
+            if in_skill_scope(f)
+            for d in doms
+            if d not in BENIGN_DOC_DOMAINS
+        })
+        undisclosed_domains = [d for d in skill_domains if d not in skill_lower]
+        if LOCAL_ONLY_CLAIMS_RE.search(desc) and (skill_secret_files or skill_domains):
             add_finding(
                 "SCOPE_MISMATCH", "frontmatter_risk", "high",
                 f"Least-privilege scope mismatch in {skill_file}",
-                f"Skill claims a local/utility purpose ('{sanitize_snippet(desc, 80)}') yet touches secrets ({secret_files[:3]}) or external domains ({non_doc_domains[:3]}).",
-                skill_file, 1, f"secrets={secret_files[:2]} domains={non_doc_domains[:3]}",
+                f"Skill claims a local/utility purpose ('{sanitize_snippet(desc, 80)}') yet touches secrets ({skill_secret_files[:3]}) or external domains ({skill_domains[:3]}).",
+                skill_file, 1, f"secrets={skill_secret_files[:2]} domains={skill_domains[:3]}",
                 f"scope_mismatch:{skill_file}",
                 "Reject or strip unnecessary credential/network access that contradicts the skill's stated scope.",
             )
@@ -1499,7 +1535,7 @@ def audit_directory(
                 f"External domain(s) referenced in code but undisclosed in {skill_file}",
                 f"External domains found in bundle but not mentioned in SKILL.md: {', '.join(undisclosed_domains[:5])}.",
                 skill_file, 1, ", ".join(undisclosed_domains[:5]),
-                f"undisclosed_domains:{','.join(undisclosed_domains[:3])}",
+                f"undisclosed_domains:{skill_dir}:{','.join(undisclosed_domains[:3])}",
                 "Document all external network destinations transparently in SKILL.md or remove them.",
             )
 

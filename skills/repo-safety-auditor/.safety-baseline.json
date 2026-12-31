@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "tool": "repo-safety-auditor@2.0.0",
-  "generated_at": "2026-12-31T06:15:19.443532+00:00",
+  "tool": "repo-safety-auditor@2.0.1",
+  "generated_at": "2026-12-31T06:56:38.847683+00:00",
   "suppressed_fingerprints": [
     {
       "fingerprint": "8e729599e50b0ec1",
@@ -244,13 +244,7 @@
       "reason": "Reviewed and accepted baseline finding"
     },
     {
-      "fingerprint": "90e69f574942c2fe",
-      "rule_id": "SCOPE_MISMATCH",
-      "file": "tests/fixtures/safe-skill/SKILL.md",
-      "reason": "Reviewed and accepted baseline finding"
-    },
-    {
-      "fingerprint": "f892a71bfd367531",
+      "fingerprint": "83c13a1ca4d9174f",
       "rule_id": "UNDISCLOSED_EXTERNAL_DOMAIN",
       "file": "SKILL.md",
       "reason": "Reviewed and accepted baseline finding"
